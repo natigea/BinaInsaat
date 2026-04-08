@@ -1,0 +1,85 @@
+@model BinaInsaat.Models.Properties.PropertyIndexViewModel
+@{
+    ViewData["Title"] = "Properties";
+}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-3">
+        <div class="card card-soft p-3 sticky-top" style="top: 90px;">
+            <h5 class="fw-bold mb-3">Filters</h5>
+            <form method="get" asp-action="Index">
+                <div class="mb-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" class="form-control" name="search" value="@Model.Search" placeholder="Title or description" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">City</label>
+                    <select class="form-select" name="cityId">
+                        <option value="">All cities</option>
+                        @foreach (var city in Model.Cities)
+                        {
+                            <option value="@city.Value" selected="@city.Selected">@city.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Min Price</label>
+                        <input type="number" class="form-control" name="priceMin" value="@Model.PriceMin" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Max Price</label>
+                        <input type="number" class="form-control" name="priceMax" value="@Model.PriceMax" />
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                    <a asp-action="Index" class="btn btn-light border w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Real Estate Listings</h4>
+            <span class="badge bg-light text-dark">@Model.Properties.Count properties</span>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var item in Model.Properties)
+            {
+                <div class="col-md-6 col-xxl-4">
+                    <div class="card card-soft h-100 overflow-hidden">
+                        <img src="@item.ImageUrl" class="card-img-top" style="height: 210px; object-fit: cover;" alt="@item.Title" />
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold text-primary mb-0">@item.Price.ToString("N0") ₼</h5>
+                                <span class="badge text-bg-primary-subtle text-primary-emphasis">@item.PropertyType</span>
+                            </div>
+                            <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>@item.Address</p>
+                            <p class="small mb-3"><i class="bi bi-aspect-ratio me-1"></i>@item.Area m² · <i class="bi bi-door-open ms-2 me-1"></i>@item.RoomsCount rooms</p>
+                            <p class="text-truncate text-muted mb-3">@item.Title</p>
+
+                            <div class="mt-auto d-flex align-items-center gap-2">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>View Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!Model.Properties.Any())
+            {
+                <div class="col-12">
+                    <div class="card card-soft p-4 text-center text-muted">No properties found for selected filters.</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

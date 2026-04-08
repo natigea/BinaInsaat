@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BinaInsaat.MVC/BinaInsaat.MVC.csproj" Id="474cc652-acb0-4966-9663-5aca59705367" />
+  <Project Path="BinaInsaat/BinaInsaat.csproj" />
+  <Project Path="RealEstate.BLL/RealEstate.BLL.csproj" />
+  <Project Path="RealEstate.Core/RealEstate.Core.csproj" />
+  <Project Path="RealEstate.DAL/RealEstate.DAL.csproj" />
+</Solution>

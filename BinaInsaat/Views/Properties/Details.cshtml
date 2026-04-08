@@ -1,0 +1,38 @@
+@model BinaInsaat.Models.Properties.PropertyDetailsViewModel
+@{
+    ViewData["Title"] = "Property Details";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-link text-decoration-none ps-0"><i class="bi bi-arrow-left me-1"></i>Back to listings</a>
+</div>
+
+<div class="card card-soft overflow-hidden">
+    <img src="@Model.Images.First()" class="w-100" style="height: 420px; object-fit: cover;" alt="@Model.Title" />
+    <div class="card-body p-4">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-2">@Model.Title</h2>
+                <div class="d-flex gap-2 mb-3">
+                    <span class="badge text-bg-primary-subtle text-primary-emphasis">@Model.PropertyType</span>
+                    <span class="badge text-bg-success-subtle text-success-emphasis">@Model.ListingType</span>
+                </div>
+                <p class="text-muted mb-0">@Model.Description</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="border rounded-4 p-3 bg-light">
+                    <h3 class="fw-bold text-primary mb-3">@Model.Price.ToString("N0") ₼</h3>
+                    <ul class="list-unstyled mb-0 small d-grid gap-2">
+                        <li><i class="bi bi-geo-alt me-2"></i>@Model.City, @Model.District</li>
+                        <li><i class="bi bi-aspect-ratio me-2"></i>@Model.Area m²</li>
+                        <li><i class="bi bi-door-open me-2"></i>@Model.RoomsCount rooms</li>
+                        <li><i class="bi bi-building me-2"></i>Floor: @Model.Floor</li>
+                        <li><i class="bi bi-tools me-2"></i>Repair: @(Model.HasRepair ? "Yes" : "No")</li>
+                        <li><i class="bi bi-lamp me-2"></i>Furniture: @(Model.HasFurniture ? "Yes" : "No")</li>
+                        <li><i class="bi bi-train-front me-2"></i>Metro: @(Model.MetroStations.Any() ? string.Join(", ", Model.MetroStations) : "Not specified")</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
