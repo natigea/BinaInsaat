@@ -37,6 +37,8 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
         if (filter.Floor.HasValue) query = query.Where(x => x.Floor == filter.Floor.Value);
         if (filter.HasRepair.HasValue) query = query.Where(x => x.HasRepair == filter.HasRepair.Value);
         if (filter.HasFurniture.HasValue) query = query.Where(x => x.HasFurniture == filter.HasFurniture.Value);
+        if (filter.PropertyType.HasValue) query = query.Where(x => x.PropertyType == filter.PropertyType.Value);
+        if (filter.ListingType.HasValue) query = query.Where(x => x.ListingType == filter.ListingType.Value);
 
         query = (filter.SortBy ?? string.Empty).ToLowerInvariant() switch
         {
@@ -68,10 +70,16 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
 
     public async Task<PropertyDto> CreateAsync(PropertyCreateDto dto, CancellationToken cancellationToken = default)
     {
+        return await CreateForUserAsync(dto, 0, cancellationToken);
+    }
+
+    public async Task<PropertyDto> CreateForUserAsync(PropertyCreateDto dto, int ownerUserId, CancellationToken cancellationToken = default)
+    {
         Validate(dto);
 
         var property = new Property
         {
+            OwnerUserId = ownerUserId > 0 ? ownerUserId : null,
             Price = dto.Price,
             RoomsCount = dto.RoomsCount,
             Area = dto.Area,
@@ -101,6 +109,11 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
 
     public async Task<PropertyDto> UpdateAsync(int id, PropertyCreateDto dto, CancellationToken cancellationToken = default)
     {
+        return await UpdateForUserAsync(id, dto, 0, true, cancellationToken);
+    }
+
+    public async Task<PropertyDto> UpdateForUserAsync(int id, PropertyCreateDto dto, int actorUserId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
         Validate(dto);
 
         var repo = unitOfWork.Repository<Property>();
@@ -111,6 +124,10 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (property is null) throw new KeyNotFoundException("Property not found.");
+        if (property.OwnerUserId != actorUserId)
+        {
+            throw new UnauthorizedAccessException("You can edit only your own property.");
+        }
 
         property.Price = dto.Price;
         property.RoomsCount = dto.RoomsCount;
@@ -152,9 +169,18 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
+        await DeleteForUserAsync(id, 0, true, cancellationToken);
+    }
+
+    public async Task DeleteForUserAsync(int id, int actorUserId, bool isAdmin, CancellationToken cancellationToken = default)
+    {
         var repo = unitOfWork.Repository<Property>();
         var entity = await repo.GetByIdAsync(id, cancellationToken);
         if (entity is null) throw new KeyNotFoundException("Property not found.");
+        if (!isAdmin && entity.OwnerUserId != actorUserId)
+        {
+            throw new UnauthorizedAccessException("You can delete only your own property.");
+        }
 
         repo.Remove(entity);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -169,6 +195,7 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
         return new PropertyDto
         {
             Id = dto.Id,
+            OwnerUserId = dto.OwnerUserId,
             Title = translation?.Title ?? string.Empty,
             Description = translation?.Description ?? string.Empty,
             Price = dto.Price,
@@ -199,5 +226,6 @@ public sealed class PropertyService(IUnitOfWork unitOfWork, IMapper mapper) : IP
         if (dto.RoomsCount <= 0) throw new ArgumentException("RoomsCount must be greater than zero.");
         if (dto.Area <= 0) throw new ArgumentException("Area must be greater than zero.");
         if (dto.Translations.Count == 0) throw new ArgumentException("At least one translation is required.");
+        if (dto.ImageUrls.Count > 10) throw new ArgumentException("Maximum 10 images are allowed.");
     }
 }

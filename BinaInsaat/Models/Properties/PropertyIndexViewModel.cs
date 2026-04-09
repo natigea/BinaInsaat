@@ -6,6 +6,7 @@ public sealed class PropertyIndexViewModel
 {
     public string? Search { get; init; }
     public int? CityId { get; init; }
+    public int? RoomsCount { get; init; }
     public decimal? PriceMin { get; init; }
     public decimal? PriceMax { get; init; }
     public IEnumerable<SelectListItem> Cities { get; init; } = Array.Empty<SelectListItem>();

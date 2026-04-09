@@ -5,6 +5,7 @@ namespace RealEstate.BLL.DTOs.Property;
 public sealed class PropertyDto
 {
     public int Id { get; init; }
+    public int? OwnerUserId { get; init; }
     public string Title { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
     public decimal Price { get; init; }

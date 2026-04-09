@@ -338,6 +338,9 @@ namespace RealEstate.DAL.Migrations
                     b.Property<int>("ListingType")
                         .HasColumnType("int");
 
+                    b.Property<int?>("OwnerUserId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -358,6 +361,8 @@ namespace RealEstate.DAL.Migrations
                     b.HasIndex("CityId");
 
                     b.HasIndex("DistrictId");
+
+                    b.HasIndex("OwnerUserId");
 
                     b.HasIndex("SettlementId");
 
@@ -597,6 +602,11 @@ namespace RealEstate.DAL.Migrations
                         .HasForeignKey("DistrictId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("RealEstate.Core.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("RealEstate.Core.Entities.Settlement", "Settlement")
                         .WithMany("Properties")
                         .HasForeignKey("SettlementId")
@@ -605,6 +615,8 @@ namespace RealEstate.DAL.Migrations
                     b.Navigation("City");
 
                     b.Navigation("District");
+
+                    b.Navigation("OwnerUser");
 
                     b.Navigation("Settlement");
                 });

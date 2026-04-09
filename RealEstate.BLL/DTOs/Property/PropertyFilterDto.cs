@@ -1,5 +1,7 @@
 namespace RealEstate.BLL.DTOs.Property;
 
+using RealEstate.Core.Enums;
+
 public sealed class PropertyFilterDto
 {
     public string? SearchTerm { get; init; }
@@ -14,6 +16,8 @@ public sealed class PropertyFilterDto
     public int? Floor { get; init; }
     public bool? HasRepair { get; init; }
     public bool? HasFurniture { get; init; }
+    public PropertyType? PropertyType { get; init; }
+    public ListingType? ListingType { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 10;
     public string SortBy { get; init; } = "created_desc";

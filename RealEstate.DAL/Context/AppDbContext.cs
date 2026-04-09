@@ -89,6 +89,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             builder.Property(x => x.Price).HasColumnType("decimal(18,2)");
             builder.Property(x => x.Area).HasColumnType("decimal(10,2)");
 
+            builder.HasOne(x => x.OwnerUser)
+                .WithMany()
+                .HasForeignKey(x => x.OwnerUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Исправленные связи для устранения циклов (Multiple Cascade Paths)
             builder.HasOne(x => x.City)
                 .WithMany()

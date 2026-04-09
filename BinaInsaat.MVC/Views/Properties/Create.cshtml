@@ -1,0 +1,29 @@
+@model BinaInsaat.MVC.Models.Properties.PropertyUpsertViewModel
+@inject BinaInsaat.MVC.Localization.IUiTextService T
+@{
+    ViewData["Title"] = T["CreateTitle"];
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-lg-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h1 class="h4 fw-bold mb-1">@T["CreateTitle"]</h1>
+                <p class="text-muted mb-0">@T["CreateSubtitle"]</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">@T["ToList"]</a>
+        </div>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            @Html.AntiForgeryToken()
+            <partial name="_PropertyForm" model="Model" />
+            <div class="mt-4 d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>@T["Publish"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,41 @@
+@model BinaInsaat.MVC.Models.Properties.PropertyListItemViewModel
+@inject BinaInsaat.MVC.Localization.IUiTextService T
+
+<div class="col-md-6 col-xxl-4">
+    <div class="card shadow-sm border-0 listing-card h-100">
+        <div class="listing-image-wrap">
+            <img src="@Model.ImageUrl" alt="@Model.Title" class="card-img-top listing-image" />
+            <span class="badge rounded-pill text-bg-light listing-type">@Model.ListingType</span>
+        </div>
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="text-primary fw-bold mb-0">@Model.Price.ToString("N0") ₼</h5>
+                <span class="badge text-bg-primary-subtle text-primary-emphasis">@Model.PropertyType</span>
+            </div>
+            <h6 class="fw-semibold mb-2 text-truncate">@Model.Title</h6>
+            <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>@Model.Location</p>
+            <p class="small text-muted mb-3">
+                <i class="bi bi-door-open me-1"></i>@Model.RoomsCount @T["Rooms"]
+                <span class="mx-1">·</span>
+                <i class="bi bi-aspect-ratio me-1"></i>@Model.Area м²
+            </p>
+            <div class="mt-auto d-flex gap-2 listing-actions">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-eye me-1"></i>@T["Details"]
+                </a>
+                @if (Model.CanManage)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm" title="@T["Edit"]">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm" title="@T["Delete"]" onclick="return confirm('@T["DeleteConfirm"]');">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

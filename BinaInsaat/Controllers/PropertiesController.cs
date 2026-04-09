@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RealEstate.BLL.DTOs.Property;
 using RealEstate.BLL.Services.Interfaces;
+using RealEstate.Core.Enums;
 
 namespace BinaInsaat.Controllers;
 
@@ -40,12 +41,13 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
     };
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? search, int? cityId, decimal? priceMin, decimal? priceMax, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? search, int? cityId, int? roomsCount, decimal? priceMin, decimal? priceMax, CancellationToken cancellationToken)
     {
         var filter = new PropertyFilterDto
         {
             SearchTerm = search,
             CityId = cityId,
+            RoomsCount = roomsCount,
             PriceMin = priceMin,
             PriceMax = priceMax,
             PageSize = 24
@@ -57,6 +59,7 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
         {
             Search = search,
             CityId = cityId,
+            RoomsCount = roomsCount,
             PriceMin = priceMin,
             PriceMax = priceMax,
             Cities = Cities.Select(x => new SelectListItem(x.Value, x.Key.ToString(), cityId == x.Key)),
@@ -64,6 +67,59 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
         };
 
         return View(vm);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(BuildCreateViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(PropertyCreateViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(BuildCreateViewModel(model));
+        }
+
+        var dto = new PropertyCreateDto
+        {
+            Price = model.Price,
+            RoomsCount = model.RoomsCount,
+            Area = model.Area,
+            Floor = model.Floor,
+            HasRepair = model.HasRepair,
+            HasFurniture = model.HasFurniture,
+            PropertyType = model.PropertyType!.Value,
+            ListingType = model.ListingType!.Value,
+            CityId = model.CityId!.Value,
+            DistrictId = model.DistrictId,
+            MetroStationIds = ParseIntValues(model.MetroStationIdsText),
+            ImageUrls = ParseTextValues(model.ImageUrlsText),
+            Translations = new Dictionary<string, PropertyTranslationPayload>
+            {
+                ["en"] = new()
+                {
+                    Title = model.Title.Trim(),
+                    Description = model.Description.Trim()
+                },
+                ["ru"] = new()
+                {
+                    Title = model.Title.Trim(),
+                    Description = model.Description.Trim()
+                },
+                ["az"] = new()
+                {
+                    Title = model.Title.Trim(),
+                    Description = model.Description.Trim()
+                }
+            }
+        };
+
+        var created = await propertyService.CreateAsync(dto, cancellationToken);
+        return RedirectToAction(nameof(Details), new { id = created.Id });
     }
 
     [HttpGet]
@@ -135,5 +191,43 @@ public sealed class PropertiesController(IPropertyService propertyService) : Con
             ListingType = property.ListingType.ToString(),
             ImageUrl = property.ImageUrls.FirstOrDefault() ?? "https://placehold.co/600x400/e9ecef/6c757d?text=No+Image"
         };
+    }
+
+    private static PropertyCreateViewModel BuildCreateViewModel(PropertyCreateViewModel? model = null)
+    {
+        model ??= new PropertyCreateViewModel();
+
+        model.CityOptions = Cities.Select(x => new SelectListItem(x.Value, x.Key.ToString(), model.CityId == x.Key));
+        model.DistrictOptions = Districts.Select(x => new SelectListItem(x.Value, x.Key.ToString(), model.DistrictId == x.Key));
+        model.PropertyTypeOptions = Enum.GetValues<PropertyType>()
+            .Select(x => new SelectListItem(x.ToString(), ((int)x).ToString(), model.PropertyType == x));
+        model.ListingTypeOptions = Enum.GetValues<ListingType>()
+            .Select(x => new SelectListItem(x.ToString(), ((int)x).ToString(), model.ListingType == x));
+
+        return model;
+    }
+
+    private static List<int> ParseIntValues(string? source)
+    {
+        if (string.IsNullOrWhiteSpace(source)) return [];
+
+        return source
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(value => int.TryParse(value, out var parsed) ? parsed : (int?)null)
+            .Where(value => value.HasValue)
+            .Select(value => value!.Value)
+            .Distinct()
+            .ToList();
+    }
+
+    private static List<string> ParseTextValues(string? source)
+    {
+        if (string.IsNullOrWhiteSpace(source)) return [];
+
+        return source
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Where(value => Uri.TryCreate(value, UriKind.Absolute, out _))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 }

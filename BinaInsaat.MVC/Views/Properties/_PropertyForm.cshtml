@@ -1,0 +1,138 @@
+@model BinaInsaat.MVC.Models.Properties.PropertyUpsertViewModel
+@inject BinaInsaat.MVC.Localization.IUiTextService T
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label">@T["Title"]</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label">@T["Description"]</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <label asp-for="Price" class="form-label">@T["Price"]</label>
+        <input asp-for="Price" type="number" step="0.01" class="form-control" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <label asp-for="RoomsCount" class="form-label">@T["Rooms"]</label>
+        <input asp-for="RoomsCount" class="form-control" />
+        <span asp-validation-for="RoomsCount" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <label asp-for="Area" class="form-label">@T["Area"] (m²)</label>
+        <input asp-for="Area" type="number" step="0.01" class="form-control" value="@Model.Area.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <span asp-validation-for="Area" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <label asp-for="Floor" class="form-label">@T["Floor"]</label>
+        <input asp-for="Floor" class="form-control" />
+        <span asp-validation-for="Floor" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PropertyType" class="form-label">@T["PropertyType"]</label>
+        <select asp-for="PropertyType" asp-items="Model.PropertyTypeOptions" class="form-select">
+            <option value="">@T["AllPropertyTypes"]</option>
+        </select>
+        <span asp-validation-for="PropertyType" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ListingType" class="form-label">@T["ListingType"]</label>
+        <select asp-for="ListingType" asp-items="Model.ListingTypeOptions" class="form-select">
+            <option value="">@T["AllListingTypes"]</option>
+        </select>
+        <span asp-validation-for="ListingType" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CityId" class="form-label">@T["City"]</label>
+        <select asp-for="CityId" asp-items="Model.CityOptions" class="form-select">
+            <option value="">@T["AllCities"]</option>
+        </select>
+        <span asp-validation-for="CityId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DistrictId" class="form-label">@T["District"]</label>
+        <select asp-for="DistrictId" class="form-select" id="districtSelect">
+            <option value="">@T["SelectDistrict"]</option>
+            @foreach (var district in Model.DistrictItems)
+            {
+                <option value="@district.Id" data-city-id="@district.CityId" selected="@(Model.DistrictId == district.Id)">@district.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="ImageFiles" class="form-label">@T["UploadImages"]</label>
+        <input asp-for="ImageFiles" class="form-control" type="file" multiple accept=".jpg,.jpeg,.png,.webp" />
+        <div class="form-text">@T["UploadImagesHint"] (max 10)</div>
+        <input asp-for="ExistingImageUrls" type="hidden" />
+    </div>
+    <div class="col-12">
+        <label asp-for="MetroStationIds" class="form-label">@T["NearestMetro"]</label>
+        <select asp-for="MetroStationIds" class="form-select" id="metroSelect" multiple>
+            @foreach (var metro in Model.MetroItems)
+            {
+                <option value="@metro.Id" data-city-id="@metro.CityId" selected="@Model.MetroStationIds.Contains(metro.Id)">@metro.Name</option>
+            }
+        </select>
+        <div class="form-text">@T["AnyMetro"]</div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="form-check mt-2">
+            <input asp-for="HasRepair" class="form-check-input" />
+            <label asp-for="HasRepair" class="form-check-label">@T["HasRepair"]</label>
+        </div>
+
+<script>
+    (function () {
+        const citySelect = document.getElementById('CityId');
+        const districtSelect = document.getElementById('districtSelect');
+        const metroSelect = document.getElementById('metroSelect');
+
+        if (!citySelect || !districtSelect || !metroSelect) return;
+
+        const districtOptions = Array.from(districtSelect.querySelectorAll('option[data-city-id]'));
+        const metroOptions = Array.from(metroSelect.querySelectorAll('option[data-city-id]'));
+
+        const normalize = value => value ? Number(value) : null;
+
+        function applyCityFilters() {
+            const selectedCity = normalize(citySelect.value);
+
+            districtOptions.forEach(option => {
+                const cityId = Number(option.dataset.cityId);
+                const visible = !selectedCity || cityId === selectedCity;
+                option.hidden = !visible;
+                option.disabled = !visible;
+                if (!visible && option.selected) option.selected = false;
+            });
+
+            metroOptions.forEach(option => {
+                const cityId = Number(option.dataset.cityId);
+                const visible = !selectedCity || cityId === selectedCity;
+                option.hidden = !visible;
+                option.disabled = !visible;
+                if (!visible && option.selected) option.selected = false;
+            });
+        }
+
+        citySelect.addEventListener('change', applyCityFilters);
+        applyCityFilters();
+    })();
+</script>
+    </div>
+    <div class="col-md-6">
+        <div class="form-check mt-2">
+            <input asp-for="HasFurniture" class="form-check-input" />
+            <label asp-for="HasFurniture" class="form-check-label">@T["HasFurniture"]</label>
+        </div>
+    </div>
+</div>

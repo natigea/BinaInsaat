@@ -1,0 +1,141 @@
+@model BinaInsaat.MVC.Models.Properties.PropertyIndexViewModel
+@inject BinaInsaat.MVC.Localization.IUiTextService T
+@{
+    ViewData["Title"] = T["Catalog"];
+}
+
+<section class="hero-section card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 p-lg-5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <h1 class="h3 fw-bold mb-2">@T["WelcomeSearchTitle"]</h1>
+            <p class="text-muted mb-0">@T["WelcomeSearchSubtitle"]</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-lg me-1"></i>@T["PostAd"]
+        </a>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-3">
+        <div class="card border-0 shadow-sm filter-panel">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">@T["Filters"]</h5>
+                <form method="get" asp-action="Index">
+                    <div class="mb-3">
+                        <label class="form-label">@T["Search"]</label>
+                        <input name="searchTerm" class="form-control" value="@Model.SearchTerm" placeholder="@T["SearchPlaceholder"]" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["City"]</label>
+                        <select name="cityId" class="form-select" asp-items="Model.CityOptions">
+                            <option value="">@T["AllCities"]</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["PropertyType"]</label>
+                        <select name="propertyType" class="form-select" asp-items="Model.PropertyTypeOptions">
+                            <option value="">@T["AllPropertyTypes"]</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["ListingType"]</label>
+                        <select name="listingType" class="form-select" asp-items="Model.ListingTypeOptions">
+                            <option value="">@T["AllListingTypes"]</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["NearestMetro"]</label>
+                        <select name="metroStationId" class="form-select" asp-items="Model.MetroOptions">
+                            <option value="">@T["AnyMetro"]</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["Rooms"]</label>
+                        <input type="number" min="1" name="roomsCount" class="form-control" value="@Model.RoomsCount" />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">@T["PriceFrom"]</label>
+                            <input type="number" name="priceMin" class="form-control" value="@Model.PriceMin" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">@T["PriceTo"]</label>
+                            <input type="number" name="priceMax" class="form-control" value="@Model.PriceMax" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@T["Sort"]</label>
+                        <select name="sortBy" class="form-select" asp-items="Model.SortOptions"></select>
+                    </div>
+                    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary w-100" type="submit">@T["Apply"]</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">@T["Reset"]</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">@T["Catalog"]</h2>
+            <span class="badge bg-light text-dark">@Model.Items.Count @T["Results"]</span>
+        </div>
+
+        <div class="row g-4">
+            @if (Model.Items.Any())
+            {
+                foreach (var item in Model.Items)
+                {
+                    <partial name="_PropertyCard" model="item" />
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center text-muted py-5">
+                            @T["NoResults"]
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <nav class="mt-4" aria-label="pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-cityId="@Model.CityId"
+                       asp-route-metroStationId="@Model.MetroStationId"
+                       asp-route-roomsCount="@Model.RoomsCount"
+                       asp-route-priceMin="@Model.PriceMin"
+                       asp-route-priceMax="@Model.PriceMax"
+                       asp-route-propertyType="@Model.PropertyType"
+                       asp-route-listingType="@Model.ListingType"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-page="@(Model.Page - 1)"
+                       asp-route-pageSize="@Model.PageSize">@T["Back"]</a>
+                </li>
+                <li class="page-item active"><span class="page-link">@Model.Page</span></li>
+                <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-cityId="@Model.CityId"
+                       asp-route-metroStationId="@Model.MetroStationId"
+                       asp-route-roomsCount="@Model.RoomsCount"
+                       asp-route-priceMin="@Model.PriceMin"
+                       asp-route-priceMax="@Model.PriceMax"
+                       asp-route-propertyType="@Model.PropertyType"
+                       asp-route-listingType="@Model.ListingType"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-page="@(Model.Page + 1)"
+                       asp-route-pageSize="@Model.PageSize">@T["Forward"]</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
